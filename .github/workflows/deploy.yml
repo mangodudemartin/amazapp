@@ -1,0 +1,98 @@
+name: Deploy Azure
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+jobs:
+  environment:
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.env.outputs.environment }}
+      tfvars: ${{ steps.env.outputs.tfvars }}
+    steps:
+      - id: env
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then echo "environment=production" >> "$GITHUB_OUTPUT"; echo "tfvars=prod.tfvars" >> "$GITHUB_OUTPUT"; else echo "environment=development" >> "$GITHUB_OUTPUT"; echo "tfvars=dev.tfvars" >> "$GITHUB_OUTPUT"; fi
+  deploy:
+    needs: environment
+    runs-on: ubuntu-latest
+    environment: ${{ needs.environment.outputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.9.8 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --legacy-peer-deps
+      - name: Terraform init
+        run: terraform -chdir=infra/terraform init -backend-config=backend.hcl
+        env:
+          ARM_USE_OIDC: true
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Terraform plan/apply
+        run: |
+          terraform -chdir=infra/terraform plan -out=tfplan -var-file=environments/${{ needs.environment.outputs.tfvars }} -var="sql_admin_login=${SQL_ADMIN_LOGIN}" -var="sql_admin_password=${SQL_ADMIN_PASSWORD}"
+          terraform -chdir=infra/terraform apply -auto-approve tfplan
+        env:
+          ARM_USE_OIDC: true
+          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          SQL_ADMIN_LOGIN: ${{ secrets.SQL_ADMIN_LOGIN }}
+          SQL_ADMIN_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}
+      - name: Read Terraform outputs
+        id: tf
+        working-directory: infra/terraform
+        run: |
+          echo "host=$(terraform output -raw static_web_app_hostname)" >> "$GITHUB_OUTPUT"
+          echo "swa=$(terraform output -raw static_web_app_name)" >> "$GITHUB_OUTPUT"
+          echo "sqlserver=$(terraform output -raw sql_server_fqdn)" >> "$GITHUB_OUTPUT"
+          echo "sqldb=$(terraform output -raw sql_database)" >> "$GITHUB_OUTPUT"
+          echo "pwa_client=$(terraform output -raw pwa_client_id)" >> "$GITHUB_OUTPUT"
+          echo "api_client=$(terraform output -raw api_client_id)" >> "$GITHUB_OUTPUT"
+          token=$(terraform output -raw static_web_app_api_key)
+          echo "::add-mask::$token"
+          echo "swa_token=$token" >> "$GITHUB_OUTPUT"
+      - name: Apply database migrations
+        run: node database/migrate.mjs
+        env:
+          SQL_SERVER_FQDN: ${{ steps.tf.outputs.sqlserver }}
+          SQL_DATABASE: ${{ steps.tf.outputs.sqldb }}
+          SQL_USERNAME: ${{ secrets.SQL_ADMIN_LOGIN }}
+          SQL_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}
+      - name: Build workspaces
+        run: npm run build
+        env:
+          VITE_ENTRA_CLIENT_ID: ${{ steps.tf.outputs.pwa_client }}
+          VITE_ENTRA_TENANT_ID: fb8e94a0-b9af-4c42-8566-e917bdefccf0
+          VITE_ENTRA_AUTHORITY: https://login.microsoftonline.com/fb8e94a0-b9af-4c42-8566-e917bdefccf0
+          VITE_API_SCOPE: api://${{ steps.tf.outputs.api_client }}/sync.access
+      - name: Configure function settings
+        run: |
+          az staticwebapp appsettings set --name '${{ steps.tf.outputs.swa }}' --resource-group '${{ vars.AZURE_RESOURCE_GROUP }}' --setting-names ENTRA_TENANT_ID='${{ vars.AZURE_TENANT_ID }}' ENTRA_API_AUDIENCE='api://${{ steps.tf.outputs.api_client }}' ALLOWED_EMAILS='${{ secrets.ALLOWED_EMAILS }}' SQL_CONNECTION_STRING='Server=tcp:${{ steps.tf.outputs.sqlserver }},1433;Initial Catalog=${{ steps.tf.outputs.sqldb }};Persist Security Info=False;User ID=${{ secrets.SQL_ADMIN_LOGIN }};Password=${{ secrets.SQL_ADMIN_PASSWORD }};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;'
+      - name: Deploy Static Web App
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.tf.outputs.swa_token }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: apps/field-pwa
+          api_location: apps/api
+          output_location: dist
+          skip_app_build: true
+          skip_api_build: true
+      - name: Smoke test
+        run: |
+          curl --fail --retry 8 --retry-delay 10 "https://${{ steps.tf.outputs.host }}" >/dev/null
+          curl --fail --silent "https://${{ steps.tf.outputs.host }}/api/v1/sync/status" -o /dev/null -w '%{http_code}' | grep -Eq '^(401|200)$'
