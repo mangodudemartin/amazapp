@@ -3,7 +3,7 @@
 ## Required one-time setup
 
 1. Create Azure and GitHub environments named `development` and `production`.
-2. Add GitHub environment variables:
+2. Add GitHub environment variables (or same-named environment secrets for compatibility):
    - `AZURE_CLIENT_ID`
    - `AZURE_TENANT_ID=fb8e94a0-b9af-4c42-8566-e917bdefccf0`
    - `AZURE_SUBSCRIPTION_ID=6d48a159-84f5-4014-a5d5-f9e68ccd8eed`

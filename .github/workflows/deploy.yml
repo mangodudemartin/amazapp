@@ -21,13 +21,18 @@ jobs:
     needs: environment
     runs-on: ubuntu-latest
     environment: ${{ needs.environment.outputs.environment }}
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP || secrets.AZURE_RESOURCE_GROUP }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - uses: hashicorp/setup-terraform@v3
         with: { terraform_version: 1.9.8 }
       - uses: actions/setup-node@v4
@@ -37,18 +42,18 @@ jobs:
         run: terraform -chdir=infra/terraform init -backend-config=backend.hcl
         env:
           ARM_USE_OIDC: true
-          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_CLIENT_ID: ${{ env.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ env.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Terraform plan/apply
         run: |
           terraform -chdir=infra/terraform plan -out=tfplan -var-file=environments/${{ needs.environment.outputs.tfvars }} -var="sql_admin_login=${SQL_ADMIN_LOGIN}" -var="sql_admin_password=${SQL_ADMIN_PASSWORD}"
           terraform -chdir=infra/terraform apply -auto-approve tfplan
         env:
           ARM_USE_OIDC: true
-          ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ARM_CLIENT_ID: ${{ env.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ env.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
           SQL_ADMIN_LOGIN: ${{ secrets.SQL_ADMIN_LOGIN }}
           SQL_ADMIN_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}
       - name: Read Terraform outputs
@@ -75,12 +80,12 @@ jobs:
         run: npm run build
         env:
           VITE_ENTRA_CLIENT_ID: ${{ steps.tf.outputs.pwa_client }}
-          VITE_ENTRA_TENANT_ID: fb8e94a0-b9af-4c42-8566-e917bdefccf0
-          VITE_ENTRA_AUTHORITY: https://login.microsoftonline.com/fb8e94a0-b9af-4c42-8566-e917bdefccf0
+          VITE_ENTRA_TENANT_ID: ${{ env.AZURE_TENANT_ID }}
+          VITE_ENTRA_AUTHORITY: https://login.microsoftonline.com/${{ env.AZURE_TENANT_ID }}
           VITE_API_SCOPE: api://${{ steps.tf.outputs.api_client }}/sync.access
       - name: Configure function settings
         run: |
-          az staticwebapp appsettings set --name '${{ steps.tf.outputs.swa }}' --resource-group '${{ vars.AZURE_RESOURCE_GROUP }}' --setting-names ENTRA_TENANT_ID='${{ vars.AZURE_TENANT_ID }}' ENTRA_API_AUDIENCE='api://${{ steps.tf.outputs.api_client }}' ALLOWED_EMAILS='${{ secrets.ALLOWED_EMAILS }}' SQL_CONNECTION_STRING='Server=tcp:${{ steps.tf.outputs.sqlserver }},1433;Initial Catalog=${{ steps.tf.outputs.sqldb }};Persist Security Info=False;User ID=${{ secrets.SQL_ADMIN_LOGIN }};Password=${{ secrets.SQL_ADMIN_PASSWORD }};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;'
+          az staticwebapp appsettings set --name '${{ steps.tf.outputs.swa }}' --resource-group "$AZURE_RESOURCE_GROUP" --setting-names ENTRA_TENANT_ID="$AZURE_TENANT_ID" ENTRA_API_AUDIENCE='api://${{ steps.tf.outputs.api_client }}' ALLOWED_EMAILS='${{ secrets.ALLOWED_EMAILS }}' SQL_CONNECTION_STRING='Server=tcp:${{ steps.tf.outputs.sqlserver }},1433;Initial Catalog=${{ steps.tf.outputs.sqldb }};Persist Security Info=False;User ID=${{ secrets.SQL_ADMIN_LOGIN }};Password=${{ secrets.SQL_ADMIN_PASSWORD }};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;'
       - name: Deploy Static Web App
         uses: Azure/static-web-apps-deploy@v1
         with:

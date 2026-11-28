@@ -5,20 +5,24 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     environment: development
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - uses: hashicorp/setup-terraform@v3
       - run: terraform -chdir=infra/terraform init -backend-config=backend.hcl
       - run: terraform -chdir=infra/terraform plan -var-file=environments/dev.tfvars -var="sql_admin_login=${{ secrets.SQL_ADMIN_LOGIN }}" -var="sql_admin_password=${{ secrets.SQL_ADMIN_PASSWORD }}"
         env:
           {
             ARM_USE_OIDC: true,
-            ARM_CLIENT_ID: '${{ vars.AZURE_CLIENT_ID }}',
-            ARM_TENANT_ID: '${{ vars.AZURE_TENANT_ID }}',
-            ARM_SUBSCRIPTION_ID: '${{ vars.AZURE_SUBSCRIPTION_ID }}',
+            ARM_CLIENT_ID: '${{ env.AZURE_CLIENT_ID }}',
+            ARM_TENANT_ID: '${{ env.AZURE_TENANT_ID }}',
+            ARM_SUBSCRIPTION_ID: '${{ env.AZURE_SUBSCRIPTION_ID }}',
           }
