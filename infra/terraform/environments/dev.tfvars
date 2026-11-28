@@ -1,0 +1,9 @@
+subscription_id           = "6d48a159-84f5-4014-a5d5-f9e68ccd8eed"
+tenant_id                 = "fb8e94a0-b9af-4c42-8566-e917bdefccf0"
+environment               = "dev"
+region                    = "westus3"
+resource_group_name       = "amazdev"
+name_prefix               = "amazapp"
+production_sla            = false
+external_id_tenant_name   = "amazapp-dev"
+google_federation_pending = true

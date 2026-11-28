@@ -1,0 +1,2 @@
+-- Populate allowed users from the environment-controlled deployment script.
+-- See database/seed-allowlist.sh. No Google account is allowlisted by source defaults.
