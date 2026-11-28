@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844">
+<rect width="390" height="844" rx="32" fill="#101619"/><rect x="16" y="16" width="358" height="812" rx="24" fill="#F7F8F4"/>
+<text x="36" y="52" font-family="Inter,Arial" font-size="13" font-weight="700" fill="#627169">BIRTH SESSION</text><text x="36" y="78" font-family="Inter,Arial" font-size="24" font-weight="800" fill="#17211D">Home birth · 14:32</text>
+<rect x="36" y="96" width="318" height="58" rx="14" fill="#E7ECE8"/><circle cx="58" cy="125" r="7" fill="#35A06F"/><text x="74" y="130" font-family="Inter,Arial" font-size="14" font-weight="700" fill="#35443D">Saved locally</text><text x="332" y="130" text-anchor="end" font-family="Inter,Arial" font-size="13" fill="#68766F">3 records</text>
+<text x="36" y="178" font-family="Inter,Arial" font-size="12" font-weight="800" fill="#7A8580">QUICK EVENTS</text>
+<g font-family="Inter,Arial" font-size="16" font-weight="750" fill="#17211D">
+<rect x="36" y="194" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="112" y="226" text-anchor="middle">Rupture of</text><text x="112" y="247" text-anchor="middle">membranes</text>
+<rect x="202" y="194" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="278" y="236" text-anchor="middle">Crown</text>
+<rect x="36" y="278" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="112" y="320" text-anchor="middle">Second stage</text>
+<rect x="202" y="278" width="152" height="72" rx="16" fill="#FFF1EA" stroke="#F0C8B5"/><text x="278" y="320" text-anchor="middle">Head born</text>
+<rect x="36" y="362" width="152" height="72" rx="16" fill="#E7F3EC" stroke="#B9D6C6"/><text x="112" y="404" text-anchor="middle">Birth</text>
+<rect x="202" y="362" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="278" y="404" text-anchor="middle">Placenta born</text>
+<rect x="36" y="446" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="112" y="488" text-anchor="middle">First cry</text>
+<rect x="202" y="446" width="152" height="72" rx="16" fill="#FFFFFF" stroke="#DDE4DF"/><text x="278" y="488" text-anchor="middle">First latch</text>
+</g>
+<text x="36" y="550" font-family="Inter,Arial" font-size="12" font-weight="800" fill="#7A8580">ACTIVE WORKFLOWS</text>
+<g font-family="Inter,Arial" fill="#17211D"><rect x="36" y="566" width="318" height="64" rx="16" fill="#FFF5F0"/><rect x="50" y="580" width="36" height="36" rx="12" fill="#E66B3A"/><text x="68" y="603" text-anchor="middle" fill="#FFF" font-size="17" font-weight="900">S</text><text x="98" y="592" font-size="15" font-weight="800">Shoulder dystocia</text><text x="98" y="613" font-size="12" fill="#7A4B38">Open timer &amp; maneuvers</text>
+<rect x="36" y="640" width="318" height="64" rx="16" fill="#F3EEF9"/><circle cx="68" cy="672" r="18" fill="#8060A8"/><text x="68" y="677" text-anchor="middle" fill="#FFF" font-size="13" font-weight="900">PPH</text><text x="98" y="668" font-size="15" font-weight="800">Postpartum hemorrhage</text><text x="98" y="689" font-size="12" fill="#6B6075">Onset &amp; EBL tracking</text></g>
+<rect x="36" y="716" width="318" height="58" rx="16" fill="#17211D"/><text x="195" y="751" text-anchor="middle" font-family="Inter,Arial" font-size="16" font-weight="800" fill="#FFF">Export session</text>
+<rect x="36" y="786" width="318" height="28" rx="14" fill="#FBE8E4"/><text x="195" y="805" text-anchor="middle" font-family="Inter,Arial" font-size="13" font-weight="800" fill="#B63C2A">CALL 911</text>
+</svg>

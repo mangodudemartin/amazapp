@@ -1,0 +1,119 @@
+An application that is simple and effective. One tool will have buttons that timestamp events with the push of a button. These events include rupture of membranes, crown, 2nd stage, head born, birth, birth of placenta, first cry, first latch.
+Some sub categories would be: shoulder dystocia, with a new drop down opening with options to chart maneuvers, their timestamps and subsequent resuscitation if needed. Maneuvers may include: Gaskin, McRoberts, posterior arm, woods, corkscrew, supra pubic.
+Resuscitation includes: Stimulation, PPV, LMA placed, Suction, 
+When the button for shoulder dystocia is pressed, a timer starts that verbally announces the time passed every 30 seconds until the baby born button is pressed. 
+When the button for Resuscitation is pressed, it verbally announces the time passed every 30 seconds until STOP button is pressed. 
+Another event button would be for a postpartum hemorrhage. Timestamp onset of PPH- then verbally instructs to inspect uterine tone. Verbally asks if placenta is delivered. DOCUMENTS with timestamp admin of pitocin #1, and pitocin #2, admin of cytotec/miso, admin of methergine, 
+A call 911 button that can actually access EMS on the screen would be great. 
+
+The next part of the app would be for monitoring, establishing baseline and charting fetal hearttones. 
+There is a timer started by the user, that keeps going until stopped. Every 5 seconds it turns red, and the user marks the number (between 6 and 16) of fetal heart beats they heard during this time. There is an option to skip the count if they miss it. It then graphs the fht, and establishes an average baseline. There is a button to mark when a contraction starts and stops.
+
+## Requirements Clarification Questions
+
+1. Who is the primary intended user of the app?
+   - a. Solo midwife or birth attendant
+
+2. Which care settings must the app support at launch?
+   - a. Home and community births only
+
+3. Which mobile and desktop platforms are required?
+   - c. iOS, Android, and modern desktop browsers
+
+4. What level of clinical decision support should the app provide?
+   - a. Timestamping and documentation only, with no recommendations
+
+5. How should the app handle event timestamps and clock corrections?
+   - b. Device clock + Allow clinicians to correct a timestamp later
+
+6. If the same event occurs more than once, how should it be recorded?
+   - a. Every button press is captured with timestamp. Able to edit/correct later.
+
+7. What is the desired behavior for shoulder-dystocia timers?
+    - Timer starts when the button is pushed, indicating "head is out, how long has it been".
+    - Once the body is out, the assistant confirms the time of birth and starts the resuscitation timer.
+
+8. How should maneuvers for shoulder dystocia be documented?
+   - b. Record each maneuver with its start and end times
+
+9. What should happen if a baby is resuscitated?
+   - b. Log each resuscitation action with a timestamp
+
+10. What exact postpartum-hemorrhage protocol should drive prompts?
+    - d. No prompts; only timestamped documentation. options available on the screen from a pre-set library
+
+10.5. Include an "EBL" (estimated blood loss) slider that is always running/available during hemorrhage tracking to quickly track estimated blood loss.
+
+11. How should uterine tone be documented?
+    - a. A simple firm or boggy selection, 1 below umbilicus, 2 below, etc. where sits in body.
+
+12. How should medication entries handle dose and route?
+    - a. set dosage for all (ex 10ml pitocin). set buttons that are standardized.
+
+13. What should “call 911” mean in the app?
+    - c. A confirmation dialog followed by a call, and log the call in the app. ideally does not move to the phone screen so the app stays open and focused during the call.
+
+14. Which regional emergency capabilities are required?
+    - a. United States 911 only
+
+15. What fetal-heart-tone counting method should the app use?
+    - 5 seconds, on 5th second change color so I know it's the end of the count. then I enter the count of beats, repeat this and chart it. Could chart for hours if I want, or minutes.
+    - I can hit the "contractions" button during if I want, I can click "skip" if I miss a count.
+
+16. How should fetal-heart-tone counts be graphed and interpreted?
+    - c. Plot counts, baseline, trends, and contractions
+
+17. How should contractions be represented?
+    - b. Start and stop timestamps with duration and frequency
+
+18. What data should be saved, and for how long?
+    - a. save everything forever!
+
+19. What privacy and security controls are required?
+    - a. None for a prototype
+
+20. Should the app export or integrate with electronic health records?
+    - b. Printable and shareable PDF or text summary
+
+## Second Round of Requirements Clarification Questions
+
+1. Should the app use a 24-hour timestamp with an explicit timezone, or should the screen use the user's local time only?
+   - a. Local time only, with no timezone display
+
+2. Which shoulder-dystocia sequence should occur after the “head born” or dystocia button is pressed?
+open maneuvers that are available, while still showing timer, at the end there is a birth button.
+
+3. How should “baby born” transition from the shoulder-dystocia timer into resuscitation?
+   - c. The birth button stops the dystocia timer and opens a resuscitation action panel. can disregard after it opens if not needed.
+
+4. For resuscitation actions, what should the timer and log capture when an action is started and stopped?
+   - c. Timestamp, action, duration
+
+5. How should shoulder-dystocia maneuvers be recorded when their start and end times overlap or are uncertain?
+   - b. Start and end are optional, with a single press available as a fallback
+
+6. What should the estimated-blood-loss (EBL) slider show and update during postpartum hemorrhage?
+   - b. A running total and the selected increment. each press of the increment adds to the current loss. each increment is logged for time trending, but critical is to show 3 pre-set increments and one-press addition witout typing numbers.
+
+7. How should the postpartum-hemorrhage uterine-tone entry capture location and condition?
+   - b. Firm or boggy plus one of several heights below the umbilicus
+
+8. Should standardized medication buttons support more than one fixed dose or route, or remain exactly as configured?
+   - a. One fixed dose and route per button
+
+9. How should fetal-heart-tone records handle skips and intervals longer than five seconds?
+   - a. Skip entries show no graph point and do not affect the baseline
+
+10. What should the chart use for the fetal baseline and trend calculations?
+    - b. The average of the counts within the latest monitoring period
+
+## Final Clarification Questions
+
+1. What information should appear in the printable or shareable PDF/text summary?
+   - a. everything, in a structured format for fine detailed reporting/documentation/recordkeeping.
+
+2. How should corrections to a previously recorded event be handled so the original record remains traceable?
+   - a. Replace the original value with no visible history. **absolutely no traceability to manual changes**
+
+3. How should the prototype behave when network or storage availability is unreliable at a birth location?
+   - d. Work offline, save locally forever, and automatically retry export when connectivity returns
