@@ -1,0 +1,9 @@
+subscription_id           = "6d48a159-84f5-4014-a5d5-f9e68ccd8eed"
+tenant_id                 = "fb8e94a0-b9af-4c42-8566-e917bdefccf0"
+environment               = "prod"
+region                    = "westus3"
+resource_group_name       = "amaz"
+name_prefix               = "amazapp"
+production_sla            = true
+external_id_tenant_name   = "amazapp-prod"
+google_federation_pending = true
