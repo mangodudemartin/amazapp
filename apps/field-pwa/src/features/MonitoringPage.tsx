@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { db } from '../db';
+import { useActiveSession } from '../hooks/useSession';
 import { fhtBaseline, fhtBpm, fhtCycleElapsedMs } from '@amazapp/domain';
 import {
   recordEvent,
@@ -13,7 +14,7 @@ import { SessionLog } from '../components/SessionLog';
 import { WorkflowPage } from '../components/WorkflowPage';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 export function MonitoringPage() {
-  const session = useLiveQuery(() => db.sessions.where('status').equals('active').last());
+  const session = useActiveSession();
   const intervals = useLiveQuery(
     () => (session ? db.intervals.where('sessionId').equals(session.id).toArray() : []),
     [session?.id],

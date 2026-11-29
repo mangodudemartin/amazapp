@@ -32,6 +32,20 @@ test('captures and recovers a shoulder timer', async ({ page }) => {
   await expect(page.locator('.session-log')).toContainText('Total Seconds');
 });
 
+test('starts monitoring blank for a new session', async ({ page }) => {
+  await page.getByRole('main').getByRole('link', { name: 'Fetal monitor', exact: true }).click();
+  for (const count of [6, 7, 8]) {
+    await page.getByRole('button', { name: `Record ${count} beats` }).click();
+  }
+  await expect(page.locator('.session-log article')).toHaveCount(3);
+  await page.getByRole('link', { name: 'Session', exact: true }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Fetal monitor', exact: true }).click();
+  await expect(page.locator('.calculation')).toContainText('— bpm');
+  await expect(page.locator('.session-log article')).toHaveCount(0);
+  await expect(page.locator('canvas')).toHaveCount(1);
+});
+
 test('shows monitoring count controls after explicit start', async ({ page }) => {
   await page.getByRole('main').getByRole('link', { name: 'Fetal monitor', exact: true }).click();
   const count = page.getByRole('button', { name: 'Record 6 beats' });
