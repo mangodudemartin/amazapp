@@ -2,6 +2,7 @@ import { app, type HttpRequest, type HttpResponseInit, InvocationContext } from 
 import { syncBatchSchema } from '@amazapp/contracts';
 import { authenticate, allowed } from './auth.js';
 import { syncOperations } from './repository.js';
+import { databaseAvailable } from './sql.js';
 app.http('syncOperations', {
   methods: ['POST'],
   route: 'v1/sync/operations',
@@ -26,17 +27,23 @@ app.http('syncStatus', {
   route: 'v1/sync/status',
   authLevel: 'anonymous',
   handler: async (request) => {
+    let user;
     try {
-      const user = await authenticate(request);
+      user = await authenticate(request);
+    } catch {
+      return { status: 401, jsonBody: { error: 'Authentication required' } };
+    }
+    try {
       return {
         jsonBody: {
           accountAllowed: allowed(user.email),
           service: 'azure-functions',
           databaseConfigured: Boolean(process.env.SQL_CONNECTION_STRING),
+          databaseAvailable: await databaseAvailable(),
         },
       };
     } catch {
-      return { status: 401, jsonBody: { error: 'Authentication required' } };
+      return { status: 503, jsonBody: { error: 'Database unavailable' } };
     }
   },
 });
@@ -44,10 +51,15 @@ async function syncHandler(
   request: HttpRequest,
   context: InvocationContext,
 ): Promise<HttpResponseInit> {
+  let user;
   try {
-    const user = await authenticate(request);
-    if (!allowed(user.email))
-      return { status: 403, jsonBody: { error: 'Account not allowlisted' } };
+    user = await authenticate(request);
+  } catch {
+    return { status: 401, jsonBody: { error: 'Authentication required' } };
+  }
+  if (!allowed(user.email))
+    return { status: 403, jsonBody: { error: 'Account not allowlisted' } };
+  try {
     const parsed = syncBatchSchema.safeParse(await request.json());
     if (!parsed.success) return { status: 400, jsonBody: { error: 'Invalid payload' } };
     const results = await syncOperations(
@@ -59,7 +71,7 @@ async function syncHandler(
     return { jsonBody: { results } };
   } catch (error) {
     context.error('Sync request failed', { error: error instanceof Error ? error.name : 'Error' });
-    const status = (error as { status?: number }).status ?? 401;
+    const status = (error as { status?: number }).status ?? 500;
     return {
       status,
       jsonBody: {
