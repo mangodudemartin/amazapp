@@ -554,6 +554,124 @@ select {
   font-weight: 800;
   color: var(--muted);
 }
+.monitor-timers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.monitor-timers > section {
+  min-width: 0;
+  height: 112px;
+  min-height: 112px;
+}
+.monitor-timers .count-state {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr 40px;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+}
+.monitor-timers .count-state > div {
+  grid-template-rows: 12px 32px 12px;
+}
+.monitor-timers .count-state strong {
+  font-size: 31px;
+  line-height: 32px;
+}
+.monitor-timers .count-state button {
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+}
+.monitor-timers .contraction-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr 40px;
+  gap: 4px 6px;
+  padding: 8px;
+  border-radius: 16px;
+}
+.monitor-timers .contraction-controls > div {
+  grid-column: 1 / -1;
+  place-content: center;
+  padding: 0;
+  text-align: center;
+}
+.monitor-timers .contraction-controls button {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px;
+}
+.contraction-controls {
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px 78px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.contraction-controls.active {
+  border-color: var(--active);
+  background: #fff4eb;
+}
+.contraction-controls > div {
+  display: grid;
+  gap: 2px;
+  padding-left: 5px;
+}
+.contraction-controls span,
+.contraction-readout span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.contraction-controls strong {
+  font: 850 27px/1 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.contraction-controls button {
+  min-width: 0;
+  min-height: 48px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.monitor-summary {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 7px;
+}
+.monitor-summary .calculation {
+  min-width: 0;
+  min-height: 54px;
+  padding: 8px 10px;
+  align-items: center;
+}
+.monitor-summary .heart-rate-readout strong {
+  font-size: 24px;
+}
+.contraction-readout {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+}
+.contraction-readout strong {
+  font: 850 22px/1 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.monitor-chart {
+  height: 142px;
+}
+.documentation-note {
+  margin: -2px 2px 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.3;
+}
 .chart {
   height: 130px;
   min-height: 96px;

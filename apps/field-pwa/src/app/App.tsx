@@ -10,7 +10,6 @@ import { SettingsPage } from '../features/SettingsPage';
 import { ShoulderDystociaPage } from '../features/ShoulderDystociaPage';
 import { ResuscitationPage } from '../features/ResuscitationPage';
 import { PphPage } from '../features/PphPage';
-import { ContractionsPage } from '../features/ContractionsPage';
 import { EmergencyPage } from '../features/EmergencyPage';
 import { CorrectionsPage } from '../features/CorrectionsPage';
 export function App() {
@@ -29,11 +28,11 @@ export function App() {
         <Route path="resuscitation" element={<ResuscitationPage />} />
         <Route path="pph" element={<PphPage />} />
         <Route path="monitor" element={<MonitoringPage />} />
-        <Route path="contractions" element={<ContractionsPage />} />
         <Route path="emergency" element={<EmergencyPage />} />
         <Route path="export" element={<ExportPage />} />
         <Route path="corrections" element={<CorrectionsPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="contractions" element={<Navigate to="/monitor" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

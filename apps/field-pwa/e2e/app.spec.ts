@@ -41,7 +41,7 @@ test('starts monitoring blank for a new session', async ({ page }) => {
   await page.getByRole('link', { name: 'Session', exact: true }).click();
   await page.getByRole('button', { name: 'New', exact: true }).click();
   await page.getByRole('main').getByRole('link', { name: 'Fetal monitor', exact: true }).click();
-  await expect(page.locator('.calculation')).toContainText('— bpm');
+  await expect(page.locator('.heart-rate-readout')).toContainText('— bpm');
   await expect(page.locator('.session-log article')).toHaveCount(0);
   await expect(page.locator('canvas')).toHaveCount(1);
 });
@@ -52,18 +52,41 @@ test('shows monitoring count controls after explicit start', async ({ page }) =>
   await expect(count).toBeEnabled();
   await count.click();
   await expect(page.locator('.session-log')).toContainText('FHT 72 bpm');
-  await expect(page.locator('.calculation')).toContainText('72.0 bpm');
+  await expect(page.locator('.heart-rate-readout')).toContainText('72.0 bpm');
   await expect(page.getByText('Heart Rate', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Start contraction' })).toHaveCount(0);
+  const timerWidths = await page.locator('.monitor-timers > section').evaluateAll((panels) =>
+    panels.map((panel) => panel.getBoundingClientRect().width),
+  );
+  expect(Math.abs(timerWidths[0] - timerWidths[1])).toBeLessThan(1);
+  await expect(
+    page.getByText(
+      'Heart-rate baseline is an arithmetic summary of entered counts. Contraction marks show timing only.',
+      { exact: true },
+    ),
+  ).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Start contraction' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start contraction' }).click();
+  await expect(page.getByRole('button', { name: 'Stop contraction' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Stop contraction' }).click();
+  await expect(page.getByRole('button', { name: 'Start contraction' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop contraction' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'START', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'STOP', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Start contraction' }).click();
+  await expect(page.getByRole('button', { name: 'Start contraction' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Stop contraction' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Stop contraction' }).click();
+  await expect(page.getByRole('button', { name: 'Start contraction' })).toBeVisible();
+  await expect(page.locator('.contraction-controls strong')).toHaveText('00:00');
+  await expect(page.locator('.session-log')).toContainText('Contraction stopped');
+  await expect(page.locator('.session-log')).toContainText('Contraction stopped');
+  await expect(page.getByRole('button', { name: 'START', exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'START', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Record 8 beats' }).click();
+  await page.getByRole('button', { name: 'STOP', exact: true }).first().click();
+  await page.getByRole('button', { name: 'START', exact: true }).first().click();
+  await expect(page.locator('.heart-rate-readout')).toContainText('84.0 bpm');
   await expect(page.getByRole('button', { name: 'Record 10 beats' })).toBeEnabled();
-  await expect(page.getByRole('button', { name: 'Skip FHT count' })).toHaveText('-');
+  await expect(page.getByRole('button', { name: 'Skip FHT count' })).toHaveText('skip');
   await expect(page.locator('.number-grid button')).toHaveCount(12);
-  await expect(page.locator('.count-state')).toHaveClass(/ready/, { timeout: 5000 });
-  await expect(page.locator('.count-state strong')).toHaveText('5');
-  await expect(page.locator('.count-state')).not.toHaveClass(/ready/, { timeout: 1000 });
 });
 
 test('records PPH additions and contractions', async ({ page }) => {
@@ -85,7 +108,7 @@ test('records PPH additions and contractions', async ({ page }) => {
   expect(new Set(medicationSizes.map((size) => size.width)).size).toBe(1);
   await page.getByRole('button', { name: /Pitocin 10 mL/ }).click();
   await expect(page.locator('.session-log')).toContainText('Pitocin');
-  await page.getByRole('link', { name: 'Contractions', exact: true }).first().click();
+  await page.getByRole('link', { name: 'Fetal monitor', exact: true }).first().click();
   await page.getByRole('button', { name: 'Start contraction' }).click();
   await page.getByRole('button', { name: 'Stop contraction' }).click();
   await expect(page.locator('.session-log')).toContainText('Contraction stopped');

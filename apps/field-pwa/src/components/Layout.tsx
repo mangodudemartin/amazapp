@@ -7,7 +7,6 @@ const nav = [
   ['/resuscitation', 'Resuscitation'],
   ['/pph', 'PPH'],
   ['/monitor', 'Fetal monitor'],
-  ['/contractions', 'Contractions'],
   ['/emergency', '911'],
   ['/export', 'Export'],
   ['/corrections', 'Corrections'],
