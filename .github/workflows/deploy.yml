@@ -1,7 +1,6 @@
 name: Deploy Azure
+# Automatic deployments are paused; this workflow remains available for manual use.
 on:
-  push:
-    branches: [development, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,10 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ needs.environment.outputs.environment }}
     env:
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
-      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
-      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP || secrets.AZURE_RESOURCE_GROUP }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID || '8c618e06-4557-4131-b073-e9b69596cbd2' }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID || 'fb8e94a0-b9af-4c42-8566-e917bdefccf0' }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID || '6d48a159-84f5-4014-a5d5-f9e68ccd8eed' }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP || secrets.AZURE_RESOURCE_GROUP || (github.ref_name == 'main' && 'amaz' || 'amazdev') }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
@@ -39,7 +38,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --legacy-peer-deps
       - name: Terraform init
-        run: terraform -chdir=infra/terraform init -backend-config=backend.hcl
+        run: terraform -chdir=infra/terraform init -backend-config=backend.hcl -backend-config="key=amazapp-${{ needs.environment.outputs.environment }}.tfstate"
         env:
           ARM_USE_OIDC: true
           ARM_CLIENT_ID: ${{ env.AZURE_CLIENT_ID }}
@@ -69,6 +68,14 @@ jobs:
           token=$(terraform output -raw static_web_app_api_key)
           echo "::add-mask::$token"
           echo "swa_token=$token" >> "$GITHUB_OUTPUT"
+      - name: Open Azure SQL for migrations
+        run: |
+          runner_ip=$(curl --fail --silent https://api.ipify.org)
+          sql_server=${SQL_SERVER_FQDN%%.*}
+          az sql server firewall-rule create --resource-group "$AZURE_RESOURCE_GROUP" --server "$sql_server" --name "github-${GITHUB_RUN_ID}" --start-ip-address "$runner_ip" --end-ip-address "$runner_ip"
+          echo "SQL_SERVER_NAME=$sql_server" >> "$GITHUB_ENV"
+        env:
+          SQL_SERVER_FQDN: ${{ steps.tf.outputs.sqlserver }}
       - name: Apply database migrations
         run: node database/migrate.mjs
         env:
@@ -76,6 +83,12 @@ jobs:
           SQL_DATABASE: ${{ steps.tf.outputs.sqldb }}
           SQL_USERNAME: ${{ secrets.SQL_ADMIN_LOGIN }}
           SQL_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}
+      - name: Close Azure SQL migration firewall
+        if: always()
+        run: |
+          if [ -n "$SQL_SERVER_NAME" ]; then
+            az sql server firewall-rule delete --resource-group "$AZURE_RESOURCE_GROUP" --server "$SQL_SERVER_NAME" --name "github-${GITHUB_RUN_ID}"
+          fi
       - name: Build workspaces
         run: npm run build
         env:

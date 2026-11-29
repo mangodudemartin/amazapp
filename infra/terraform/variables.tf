@@ -19,6 +19,11 @@ variable "region" {
   default = "westus3"
 }
 
+variable "static_web_app_region" {
+  type    = string
+  default = "westus2"
+}
+
 variable "resource_group_name" {
   type = string
 }

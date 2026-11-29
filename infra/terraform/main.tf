@@ -22,12 +22,12 @@ resource "random_string" "suffix" {
 resource "azurerm_static_web_app" "pwa" {
   name                = "${local.prefix}-pwa-${random_string.suffix.result}"
   resource_group_name = azurerm_resource_group.app.name
-  location            = var.region
+  location            = var.static_web_app_region
   sku_tier            = var.production_sla ? "Standard" : "Free"
   sku_size            = var.production_sla ? "Standard" : "Free"
   tags                = local.tags
   lifecycle {
-    ignore_changes = [repository_branch, repository_url]
+    ignore_changes = [repository_branch, repository_url, app_settings]
   }
 }
 
@@ -63,7 +63,7 @@ resource "azurerm_mssql_database" "app" {
   name                        = "${local.prefix}-db"
   server_id                   = azurerm_mssql_server.sql.id
   collation                   = "SQL_Latin1_General_CP1_CI_AS"
-  license_type                = "LicenseIncluded"
+  license_type                = var.production_sla ? "LicenseIncluded" : null
   max_size_gb                 = 32
   sku_name                    = var.production_sla ? "S0" : "GP_S_Gen5_2"
   min_capacity                = var.production_sla ? null : 0.5
@@ -98,6 +98,9 @@ resource "azuread_service_principal" "api" {
 resource "azuread_application" "pwa" {
   display_name     = "${local.prefix}-pwa"
   sign_in_audience = "AzureADandPersonalMicrosoftAccount"
+  api {
+    requested_access_token_version = 2
+  }
   required_resource_access {
     resource_app_id = azuread_application.api.client_id
     resource_access {
@@ -107,8 +110,8 @@ resource "azuread_application" "pwa" {
   }
   single_page_application {
     redirect_uris = [
-      "https://${azurerm_static_web_app.pwa.default_host_name}",
-      "http://localhost:5173"
+      "https://${azurerm_static_web_app.pwa.default_host_name}/",
+      "http://localhost:5173/"
     ]
   }
 }

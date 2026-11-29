@@ -1,6 +1,6 @@
 name: E2E
+# Automatic runs are paused; this workflow remains available for manual use.
 on:
-  pull_request:
   workflow_dispatch:
 permissions: { contents: read }
 jobs:

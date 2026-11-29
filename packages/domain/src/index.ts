@@ -8,6 +8,9 @@ export const formatElapsed = (ms: number) => {
 };
 export const fhtBaseline = (counts: number[]) =>
   counts.length ? counts.reduce((a, b) => a + b, 0) / counts.length : null;
+export const fhtBpm = (fiveSecondCount: number) => fiveSecondCount * 12;
+export const fhtCycleElapsedMs = (startedAt: number, now = Date.now(), cycleMs = 5_000) =>
+  Math.max(0, now - startedAt) % cycleMs;
 export const contractionDuration = (start: number, stop: number) => Math.max(0, stop - start);
 export const latestStartInterval = (starts: number[]) =>
   starts.length < 2 ? null : starts.at(-1)! - starts.at(-2)!;
